@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sample report</title><style>
+:root{--ink:#17201b;--soft:#526058;--line:#cfd8d1;--bg:#f6f8f5;--go:#0b6b45}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:56px 24px}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;max-width:16ch;margin:0 0 20px;letter-spacing:-.02em}h2{font-size:1.45rem;margin:56px 0 12px}p{max-width:64ch}
+.cta{display:inline-block;background:var(--go);color:#fff;padding:13px 22px;border-radius:6px;text-decoration:none;font-weight:600}.cta:focus-visible,a:focus-visible{outline:3px solid #e0a100;outline-offset:3px}
+.finding{background:#17201b;color:#e8efe9;border-radius:8px;padding:20px 22px;font:14px/1.7 Consolas,monospace;overflow-x:auto;white-space:pre}.finding b{color:#ff9d84}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}td:nth-child(2){font-weight:700;white-space:nowrap}li{max-width:62ch;margin:6px 0}.soft{color:var(--soft)}a{color:var(--go)}
+ li{overflow-wrap:anywhere}</style></head><body><main><p><a href="./">Back to Launch check</a></p><p class="soft">Sample from a demo app, not a customer.</p><h1>Launch check: demo-notes-app</h1>
+
+<p>4 files read. 3 critical, 1 high, 0 medium, 0 low.</p>
+
+<p>&quot;Confirmed&quot; and &quot;likely&quot; come from the code itself. &quot;Review&quot; means a person must check the context before treating it as a problem.</p>
+
+<h2>1. Secret uses a browser-exposed variable name</h2>
+
+<ul><li>Severity: critical</li>
+<li>Confidence: likely</li>
+<li>Location: <code>src/ai.ts:1</code></li>
+<li>Evidence: <code>VITE_OPENAI_API_KEY</code></li>
+<li>Fix: Variables with this prefix are bundled into browser code. Rename it, move its use to the server, and rotate the value.</li>
+</ul>
+
+<h2>2. Table &quot;notes&quot; has no row level security in the migrations</h2>
+
+<ul><li>Severity: critical</li>
+<li>Confidence: likely</li>
+<li>Location: <code>supabase/migrations/001.sql:1</code></li>
+<li>Evidence: <code>create table notes</code></li>
+<li>Fix: Enable row level security and add owner-based policies. Confirm the live database, since it may differ from these files.</li>
+</ul>
+
+<h2>3. Policy allows unrestricted writes</h2>
+
+<ul><li>Severity: critical</li>
+<li>Confidence: likely</li>
+<li>Location: <code>supabase/migrations/001.sql:2</code></li>
+<li>Evidence: <code>create policy &quot;anyone can add&quot; on notes for insert with check (true);</code></li>
+<li>Fix: Replace true with an ownership check such as auth.uid() = user_id.</li>
+</ul>
+
+<h2>4. Write endpoint shows no login, token or rate-limit check</h2>
+
+<ul><li>Severity: high</li>
+<li>Confidence: review</li>
+<li>Location: <code>app/api/notes/route.ts</code></li>
+<li>Evidence: <code>app/api/notes/route.ts</code></li>
+<li>Fix: Confirm in middleware. If none applies, check the user and their permission before acting.</li>
+</ul>
+
+<h2>Limits</h2>
+
+<p>This is a static check of the supplied files. It is not a penetration test and does not prove that the app is secure.</p>
+</main></body></html>
